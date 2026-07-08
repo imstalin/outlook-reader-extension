@@ -1,0 +1,22 @@
+{
+  "customer": "<customer-code>",
+  "coreRepoPath": "../core-platform",
+  "customerRepoPath": "../customers/<customer-code>",
+  "baseCoreCommit": "",
+  "currentCoreCommit": "",
+  "latestCoreCommit": "",
+  "overrideStrategy": "file-override",
+  "protectedCorePaths": [
+    "src/lib",
+    "src/services",
+    "src/app"
+  ],
+  "allowedOverridePaths": [
+    "src/components",
+    "src/themes",
+    "messages",
+    "public"
+  ],
+  "createdAt": "",
+  "updatedAt": ""
+}

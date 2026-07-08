@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Focus Tab Manager</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Focus Tab Manager</h1>
+      <span id="statusBadge" class="badge badge-off">Off</span>
+    </header>
+
+    <section class="focus-card">
+      <div class="focus-card__title">Current focus tab</div>
+      <div id="focusTitle" class="focus-card__value">No focus tab</div>
+      <div class="button-row">
+        <button id="startBtn" class="btn btn-primary">Start Focus Mode</button>
+        <button id="stopBtn" class="btn btn-secondary" disabled>Stop Focus Mode</button>
+      </div>
+    </section>
+
+    <section class="settings">
+      <label for="idleTimeout" class="settings__label">
+        Idle timeout (minutes)
+      </label>
+      <div class="settings__row">
+        <input
+          id="idleTimeout"
+          type="number"
+          min="1"
+          max="1440"
+          step="1"
+          value="30"
+        />
+        <button id="saveTimeoutBtn" class="btn btn-small">Save</button>
+      </div>
+
+      <label for="whitelist" class="settings__label">
+        Whitelist domains (one per line)
+      </label>
+      <textarea
+        id="whitelist"
+        rows="4"
+        placeholder="example.com&#10;mail.google.com"
+      ></textarea>
+      <div class="button-row">
+        <button id="saveWhitelistBtn" class="btn btn-small">Save whitelist</button>
+        <button id="cleanupNowBtn" class="btn btn-small btn-ghost">Run cleanup now</button>
+      </div>
+    </section>
+
+    <section class="parked">
+      <div class="parked__header">
+        <h2>Parked tabs</h2>
+        <button id="clearParkedBtn" class="btn btn-small btn-ghost">Clear all</button>
+      </div>
+      <ul id="parkedList" class="parked__list">
+        <li class="parked__empty">No parked tabs yet.</li>
+      </ul>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

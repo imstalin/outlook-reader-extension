@@ -1,0 +1,20 @@
+{
+  "name": "gitlab-governance-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension that helps Engineering Managers manage GitLab tickets, suggest assignees, draft professional replies, and enforce governance.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.23.0",
+    "rimraf": "^5.0.0"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "chrome-playwright-agent",
+  "version": "1.0.0",
+  "description": "Chrome Extension + Local Node.js API + Playwright runner for Timesheet / PeopleSoft automation",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "playwright:install": "playwright install chromium",
+    "test:dry": "node automation/src/workflows/dryRunWorkflow.js",
+    "postinstall": "playwright install chromium || echo 'Run npx playwright install chromium manually'"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "nanoid": "^3.3.7",
+    "playwright": "^1.47.0",
+    "winston": "^3.13.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.47.0"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Focus Tab Manager",
+  "version": "1.0.0",
+  "description": "Stay focused by automatically parking or closing inactive Chrome tabs after a configurable idle duration.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Focus Tab Manager",
+    "default_popup": "popup.html"
+  }
+}

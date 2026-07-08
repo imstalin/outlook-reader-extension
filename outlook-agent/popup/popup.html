@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Outlook Email Reader Agent</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">O</div>
+      <div>
+        <div class="title">Outlook Agent</div>
+        <div class="subtitle" id="hostLine">Checking Outlook tab…</div>
+      </div>
+    </div>
+    <button id="openPanelBtn" class="primary" type="button">Open side panel</button>
+  </header>
+
+  <section class="section">
+    <h2>OpenAI configuration</h2>
+    <p class="hint">
+      Your key is stored only in <code>chrome.storage.local</code> on this
+      device and is sent directly to OpenAI from your browser.
+    </p>
+
+    <label class="field">
+      <span>API key</span>
+      <div class="row">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false"
+               placeholder="sk-..." />
+        <button id="toggleKey" class="ghost small" type="button" aria-label="Show/Hide key">Show</button>
+      </div>
+    </label>
+
+    <label class="field">
+      <span>Model</span>
+      <input id="model" type="text" placeholder="gpt-4o-mini" />
+    </label>
+
+    <label class="field">
+      <span>Base URL <em>(optional)</em></span>
+      <input id="baseUrl" type="text" placeholder="https://api.openai.com/v1" />
+    </label>
+
+    <div class="row gap">
+      <button id="saveBtn" class="primary" type="button">Save</button>
+      <button id="testBtn" class="ghost" type="button">Test connection</button>
+      <button id="clearKeyBtn" class="ghost danger" type="button">Clear key</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="section">
+    <h2>Quick actions</h2>
+    <div class="row gap wrap">
+      <button id="captureBtn" class="ghost" type="button">Capture open email</button>
+      <button id="exportJsonBtn" class="ghost" type="button">Export JSON</button>
+      <button id="exportCsvBtn" class="ghost" type="button">Export CSV</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span id="version"></span>
+    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get API key</a>
+  </footer>
+
+  <script src="../utils/constants.js"></script>
+  <script src="../services/storage.service.js"></script>
+  <script src="../services/openai.service.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

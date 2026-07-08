@@ -1,0 +1,22 @@
+{
+  "customer": "gm-canada",
+  "coreRepoPath": "../../sample-core-platform",
+  "customerRepoPath": ".",
+  "baseCoreCommit": "",
+  "currentCoreCommit": "",
+  "latestCoreCommit": "",
+  "overrideStrategy": "file-override",
+  "protectedCorePaths": [
+    "src/lib",
+    "src/services",
+    "src/app"
+  ],
+  "allowedOverridePaths": [
+    "src/components",
+    "src/themes",
+    "messages",
+    "public"
+  ],
+  "createdAt": "",
+  "updatedAt": ""
+}

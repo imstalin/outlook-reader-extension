@@ -1,0 +1,14 @@
+{
+  "_comment": "Sample GitLab issue payload used for screenshots / offline UI demos.",
+  "id": 12345,
+  "iid": 42,
+  "title": "Checkout fails intermittently for EU customers",
+  "description": "Some EU customers report 502 during checkout. Need to triage and fix.",
+  "state": "opened",
+  "labels": ["bug", "priority::high", "backend"],
+  "assignees": [],
+  "milestone": { "title": "Sprint 21" },
+  "due_date": "2026-06-25",
+  "updated_at": "2026-06-18T10:23:00Z",
+  "time_stats": { "time_estimate": 14400, "total_time_spent": 3600 }
+}

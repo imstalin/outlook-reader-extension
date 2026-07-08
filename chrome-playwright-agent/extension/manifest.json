@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Playwright Automation Trigger",
+  "short_name": "PW Trigger",
+  "version": "1.0.0",
+  "description": "Trigger local Playwright workflows (Timesheet / PeopleSoft) from a Chrome popup.",
+  "action": {
+    "default_title": "Playwright Automation Trigger",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "http://localhost:5050/*",
+    "http://127.0.0.1:5050/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://localhost:5050 http://127.0.0.1:5050"
+  }
+}

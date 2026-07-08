@@ -1,0 +1,14 @@
+{
+  "name": "gm",
+  "colors": {
+    "primary": "#0033a0",
+    "secondary": "#cc0000",
+    "background": "#ffffff",
+    "text": "#0a0a0a",
+    "accent": "#ffcd11"
+  },
+  "typography": {
+    "fontFamily": "Louis, Arial, sans-serif",
+    "baseSize": 14
+  }
+}

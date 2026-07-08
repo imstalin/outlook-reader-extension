@@ -1,0 +1,7 @@
+[
+  { "id": 101, "username": "aisha",  "name": "Aisha Patel",  "state": "active", "access_level": 40 },
+  { "id": 102, "username": "tom",    "name": "Tom Müller",   "state": "active", "access_level": 30 },
+  { "id": 103, "username": "li.wei", "name": "Li Wei",       "state": "active", "access_level": 30 },
+  { "id": 104, "username": "sara",   "name": "Sara Ahmed",   "state": "active", "access_level": 30 },
+  { "id": 105, "username": "bot",    "name": "CI Bot",       "state": "active", "access_level": 20, "bot": true }
+]

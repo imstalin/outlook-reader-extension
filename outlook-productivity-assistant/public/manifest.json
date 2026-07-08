@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Outlook Productivity Assistant",
+  "short_name": "OPA",
+  "version": "0.2.0",
+  "description": "Read Outlook Web email threads, summarize with AI, draft replies, and create GitLab issues.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel", "tabs"],
+  "host_permissions": [
+    "https://outlook.office.com/*",
+    "https://outlook.office365.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.com/*",
+    "https://outlook.cloud.microsoft/*",
+    "https://*.cloud.microsoft/*",
+    "https://api.openai.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "classic"
+  },
+  "action": {
+    "default_title": "Outlook Productivity Assistant",
+    "default_popup": "popup.html"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.com/*",
+        "https://outlook.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "system": false,
+    "created_at": "2026-06-17T10:00:00Z",
+    "author": { "name": "Aisha Patel", "username": "aisha" },
+    "body": "Reproduced on staging. Looks like a timeout when the payment provider is slow."
+  },
+  {
+    "id": 2,
+    "system": false,
+    "created_at": "2026-06-19T14:30:00Z",
+    "author": { "name": "Tom Müller", "username": "tom" },
+    "body": "working on it"
+  },
+  {
+    "id": 3,
+    "system": true,
+    "created_at": "2026-06-19T14:31:00Z",
+    "author": { "name": "GitLab", "username": "gitlab-bot" },
+    "body": "changed the milestone to Sprint 21"
+  }
+]

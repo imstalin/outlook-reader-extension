@@ -1,0 +1,5 @@
+node_modules/
+.platform-bench/
+reports/
+.DS_Store
+*.log

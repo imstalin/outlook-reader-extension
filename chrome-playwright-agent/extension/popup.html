@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Playwright Automation Trigger</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1>Automation Trigger</h1>
+      <span id="connection-dot" class="dot dot--unknown" title="Server status"></span>
+    </header>
+
+    <section class="card">
+      <label class="field">
+        <span class="field__label">Server URL</span>
+        <input id="server-url" type="url" placeholder="http://localhost:5050" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Local Auth Token</span>
+        <input
+          id="auth-token"
+          type="password"
+          autocomplete="off"
+          placeholder="Paste token from server .env"
+        />
+      </label>
+
+      <button id="save-settings" class="btn btn--ghost">Save Settings</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Daily Work Config</h2>
+
+      <label class="field">
+        <span class="field__label">Date (YYYY-MM-DD)</span>
+        <input id="cfg-date" type="date" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Project Code</span>
+        <input id="cfg-project" type="text" placeholder="PRJ-12345" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Task Code</span>
+        <input id="cfg-task" type="text" placeholder="DEV-Core" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Hours (per day)</span>
+        <input id="cfg-hours" type="number" min="0" max="24" step="0.25" value="8" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Description / Notes</span>
+        <textarea id="cfg-notes" rows="2" placeholder="Daily standup, dev, code review"></textarea>
+      </label>
+
+      <button id="save-config" class="btn btn--ghost">Save Config</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Run Workflow</h2>
+      <div class="btn-grid">
+        <button id="btn-timesheet" class="btn btn--primary">Run Timesheet</button>
+        <button id="btn-peoplesoft" class="btn btn--primary">Run PeopleSoft</button>
+        <button id="btn-dryrun" class="btn btn--secondary">Dry Run</button>
+        <button id="btn-status" class="btn btn--secondary">View Latest Status</button>
+      </div>
+
+      <button id="btn-approve" class="btn btn--approve hidden">
+        Approve Final Submit
+      </button>
+      <button id="btn-cancel" class="btn btn--danger hidden">Cancel Current Run</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Status</h2>
+      <div id="status-line" class="status status--idle">Idle</div>
+      <pre id="status-detail" class="status-detail"></pre>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "GitLab Governance Assistant",
+  "version": "0.1.0",
+  "description": "Engineering Manager assistant for GitLab: workload-aware assignee suggestions, governance checks, and professional reply drafting.",
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "classic"
+  },
+  "action": {
+    "default_title": "GitLab Governance Assistant",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.js", "styles/sidebar.css"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

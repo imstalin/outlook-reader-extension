@@ -1,0 +1,11 @@
+{
+  "app": {
+    "title": "GM Canada Rewards"
+  },
+  "home": {
+    "heading": "Your GM Rewards"
+  },
+  "login": {
+    "submit": "Sign in to GM"
+  }
+}

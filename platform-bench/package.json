@@ -1,0 +1,37 @@
+{
+  "name": "platform-bench",
+  "version": "1.0.0",
+  "description": "A Frappe Bench-inspired CLI utility to manage core-platform customizations for multiple customer projects (Next.js).",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "bin": {
+    "platform-bench": "./bin/platform-bench.js"
+  },
+  "scripts": {
+    "start": "node bin/platform-bench.js",
+    "test": "echo \"no tests yet\" && exit 0"
+  },
+  "keywords": [
+    "nextjs",
+    "core-platform",
+    "customer-customization",
+    "merge",
+    "diff",
+    "bench",
+    "cli"
+  ],
+  "author": "Core Platform Team",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "diff": "^5.2.0",
+    "diff2html": "^3.4.48",
+    "fs-extra": "^11.2.0",
+    "ora": "^5.4.1",
+    "simple-git": "^3.25.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+import { test, expect } from '@playwright/test';
+
+test('test', async ({ page }) => {
+  await page.goto('https://portal.zinghr.com/2015/pages/authentication/login.aspx');
+  await page.locator('#txtCompanyCode').click();
+  await page.locator('#txtCompanyCode').click();
+  await page.locator('#txtCompanyCode').fill('BIWW');
+  await page.locator('#txtCompanyCode').press('Tab');
+  await page.locator('#txtEmpCode').fill('1421');
+  await page.locator('#txtEmpCode').press('Tab');
+  await page.locator('#txtPassword').fill('Stalin@9090');
+  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('link', { name: 'VIEW MORE' }).first().click();
+  await page.getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('button', { name: 'Regularize' }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.locator('[id="menu-applyData[0].reason"]').getByText('Other').click();
+  await page.getByRole('textbox', { name: 'Enter your message here(max' }).click();
+});

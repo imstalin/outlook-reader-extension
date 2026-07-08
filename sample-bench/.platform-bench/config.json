@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "coreRepoPath": "../sample-core-platform",
+  "coreBranch": "master",
+  "coreCurrentCommit": "31ae8911eaf176c7ccedb6b949f3a75ade19bbc6",
+  "customers": {
+    "gm-canada": {
+      "customerRepoPath": "../sample-customers/gm-canada",
+      "registeredAt": "2026-06-14T05:41:30.753Z"
+    }
+  },
+  "createdAt": "2026-06-14T05:41:30.400Z",
+  "coreRemote": "",
+  "updatedAt": "2026-06-14T05:41:30.753Z"
+}

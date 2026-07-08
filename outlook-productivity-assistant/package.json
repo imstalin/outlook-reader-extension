@@ -1,0 +1,24 @@
+{
+  "name": "outlook-productivity-assistant",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Outlook Web productivity assistant: thread reading, AI summaries, smart replies, and GitLab task creation.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.268",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "esbuild": "^0.23.0",
+    "rimraf": "^5.0.0",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

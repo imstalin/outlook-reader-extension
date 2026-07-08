@@ -1,0 +1,10 @@
+{
+  "$schema": "Sample work-config sent from the extension. Fields are merged with the request body.",
+  "date": "2026-06-13",
+  "project": "PRJ-12345",
+  "task": "DEV-Core",
+  "hours": 8,
+  "notes": "Daily standup, dev, code review",
+  "pauseBeforeSubmit": true,
+  "headed": true
+}

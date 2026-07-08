@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "Outlook Calendar Reader",
+  "short_name": "OCR",
+  "version": "0.1.0",
+  "description": "Extract calendar meetings from Outlook Web and Microsoft Teams via DOM and view daily/weekly schedules in the side panel.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "sidePanel",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://outlook.office.com/*",
+    "https://outlook.office365.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.com/*",
+    "https://outlook.cloud.microsoft/*",
+    "https://*.cloud.microsoft/*",
+    "https://teams.microsoft.com/*",
+    "https://teams.live.com/*",
+    "https://teams.cloud.microsoft/*"
+  ],
+  "optional_host_permissions": [
+    "https://api.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Outlook Calendar Reader",
+    "default_popup": "src/popup/index.html"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/contentScript.ts-loader-Dy4_8IIf.js"
+      ],
+      "matches": [
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.com/*",
+        "https://outlook.cloud.microsoft/*",
+        "https://*.cloud.microsoft/*",
+        "https://teams.microsoft.com/*",
+        "https://teams.live.com/*",
+        "https://teams.cloud.microsoft/*"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://*.cloud.microsoft/*",
+        "https://outlook.cloud.microsoft/*",
+        "https://outlook.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://teams.cloud.microsoft/*",
+        "https://teams.live.com/*",
+        "https://teams.microsoft.com/*"
+      ],
+      "resources": [
+        "assets/urlDetection-C-sdKgEo.js",
+        "assets/urlDetection-C-sdKgEo.js.map",
+        "assets/constants-DINgXmfB.js",
+        "assets/constants-DINgXmfB.js.map",
+        "assets/dateTime-B1uBkytO.js",
+        "assets/dateTime-B1uBkytO.js.map",
+        "assets/messages-BHZx8eeC.js",
+        "assets/messages-BHZx8eeC.js.map",
+        "assets/contentScript.ts-4YdBs1sq.js",
+        "assets/contentScript.ts-4YdBs1sq.js.map"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

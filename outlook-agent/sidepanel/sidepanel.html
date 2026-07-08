@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Outlook Agent — Side Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">O</div>
+      <div class="brand-text">
+        <div class="title">Outlook Agent</div>
+        <div class="status-line" id="statusLine">Ready.</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="captureBtn" class="btn btn-primary" type="button" title="Re-read the open email">
+        <span class="icon">↻</span> Capture
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" data-tab="details"  role="tab" aria-selected="true">Details</button>
+    <button class="tab" data-tab="summary"  role="tab" aria-selected="false">Summary</button>
+    <button class="tab" data-tab="actions"  role="tab" aria-selected="false">Actions</button>
+    <button class="tab" data-tab="risks"    role="tab" aria-selected="false">Risks</button>
+    <button class="tab" data-tab="reply"    role="tab" aria-selected="false">Reply</button>
+    <button class="tab" data-tab="meta"     role="tab" aria-selected="false">Meta</button>
+    <button class="tab" data-tab="history"  role="tab" aria-selected="false">History</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ---------------- Empty / hint state ---------------- -->
+    <div id="emptyState" class="empty hidden" role="status">
+      <div class="empty-icon" aria-hidden="true">✉</div>
+      <h2>No email captured yet</h2>
+      <p>
+        Open an email in <strong>Outlook on the web</strong>, then click
+        <em>Capture</em> above. The agent will read the message from the
+        reading pane.
+      </p>
+      <ul class="empty-tips">
+        <li>Works on outlook.office.com, outlook.office365.com and outlook.live.com.</li>
+        <li>Add your OpenAI key from the toolbar popup to enable AI features.</li>
+        <li>Switching emails updates this panel automatically.</li>
+      </ul>
+    </div>
+
+    <!-- ---------------- Details tab ---------------- -->
+    <section class="tab-panel" data-panel="details" role="tabpanel">
+      <article class="card">
+        <h3 id="detSubject" class="subject">—</h3>
+        <div class="meta-grid">
+          <div><span class="lbl">From</span><div id="detFrom">—</div></div>
+          <div><span class="lbl">Date</span><div id="detDate">—</div></div>
+          <div><span class="lbl">To</span><div id="detTo">—</div></div>
+          <div><span class="lbl">Cc</span><div id="detCc">—</div></div>
+        </div>
+
+        <div class="att-row hidden" id="detAttRow">
+          <span class="lbl">Attachments</span>
+          <div id="detAttachments" class="chip-row"></div>
+        </div>
+
+        <details class="body-collapse" open>
+          <summary>Body preview</summary>
+          <pre id="detBody" class="body-pre">—</pre>
+        </details>
+      </article>
+    </section>
+
+    <!-- ---------------- Summary tab ---------------- -->
+    <section class="tab-panel hidden" data-panel="summary" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Summary</h3>
+          <button id="runSummary" class="btn btn-primary" type="button">Summarize</button>
+        </div>
+        <div id="summaryOut" class="ai-out">
+          <p class="muted">Click <em>Summarize</em> to generate an executive summary, key points, important dates and decisions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Actions tab ---------------- -->
+    <section class="tab-panel hidden" data-panel="actions" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Action items</h3>
+          <button id="runActions" class="btn btn-primary" type="button">Extract actions</button>
+        </div>
+        <div id="actionsOut" class="ai-out">
+          <p class="muted">No actions extracted yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Risks tab ---------------- -->
+    <section class="tab-panel hidden" data-panel="risks" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Risks &amp; issues</h3>
+          <button id="runRisks" class="btn btn-primary" type="button">Detect risks</button>
+        </div>
+        <div id="risksOut" class="ai-out">
+          <p class="muted">No risks analyzed yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Reply tab ---------------- -->
+    <section class="tab-panel hidden" data-panel="reply" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Suggested reply</h3>
+          <div class="row gap">
+            <select id="replyTone" class="select" aria-label="Reply tone">
+              <option>Professional</option>
+              <option>Friendly</option>
+              <option>Executive</option>
+              <option>Technical</option>
+            </select>
+            <button id="runReply" class="btn btn-primary" type="button">Generate</button>
+          </div>
+        </div>
+        <div id="replyOut" class="ai-out">
+          <p class="muted">Pick a tone and click <em>Generate</em>.</p>
+        </div>
+        <div class="row gap end hidden" id="replyActions">
+          <button id="copyReply" class="btn btn-ghost" type="button">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- Meta tab (category + sentiment) ---------------- -->
+    <section class="tab-panel hidden" data-panel="meta" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Category</h3>
+          <button id="runCategorize" class="btn btn-primary" type="button">Categorize</button>
+        </div>
+        <div id="categoryOut" class="ai-out">
+          <p class="muted">Click <em>Categorize</em> to classify the email and extract tags.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Sentiment</h3>
+          <button id="runSentiment" class="btn btn-primary" type="button">Analyze sentiment</button>
+        </div>
+        <div id="sentimentOut" class="ai-out">
+          <p class="muted">Click <em>Analyze sentiment</em> for tone &amp; emotions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- History / Export tab ---------------- -->
+    <section class="tab-panel hidden" data-panel="history" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <h3>Processed emails</h3>
+          <div class="row gap">
+            <button id="refreshHistory" class="btn btn-ghost" type="button">Refresh</button>
+            <button id="exportJsonBtn" class="btn btn-ghost" type="button">Export JSON</button>
+            <button id="exportCsvBtn" class="btn btn-ghost" type="button">Export CSV</button>
+            <button id="clearHistoryBtn" class="btn btn-ghost danger" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="historyOut" class="history">
+          <p class="muted">Loading…</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../utils/constants.js"></script>
+  <script src="../utils/parser.js"></script>
+  <script src="../services/storage.service.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
