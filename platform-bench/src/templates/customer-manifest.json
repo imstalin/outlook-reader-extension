@@ -5,6 +5,7 @@
   "baseCoreCommit": "",
   "currentCoreCommit": "",
   "latestCoreCommit": "",
+  "syncMode": "overrides",
   "overrideStrategy": "file-override",
   "protectedCorePaths": [
     "src/lib",
@@ -17,6 +18,7 @@
     "messages",
     "public"
   ],
+  "forkIgnore": [],
   "createdAt": "",
   "updatedAt": ""
 }

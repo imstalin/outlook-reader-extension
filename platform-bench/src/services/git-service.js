@@ -113,6 +113,118 @@ async function getRepoInfo(repoPath) {
   return { branch, remote };
 }
 
+/**
+ * Strip userinfo (oauth2:token@, user:pass@) from a git URL so credentials
+ * are never persisted in remotes or config files.
+ */
+function sanitizeGitUrl(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    u.username = '';
+    u.password = '';
+    // URL() drops empty auth but may leave trailing @ in some engines — rebuild
+    const authGone = u.toString().replace(/:\/\/[^/]*@/, '://');
+    return authGone;
+  } catch (e) {
+    return url.replace(/^(https?:\/\/)[^/@]+@/i, '$1');
+  }
+}
+
+/**
+ * Build an authenticated clone URL.
+ * Prefer token from env (GITLAB_TOKEN / PLATFORM_BENCH_GIT_TOKEN) over
+ * credentials already embedded in the URL.
+ */
+function withAuth(url, token) {
+  const clean = sanitizeGitUrl(url);
+  const t =
+    token ||
+    process.env.PLATFORM_BENCH_GIT_TOKEN ||
+    process.env.GITLAB_TOKEN ||
+    '';
+  if (!t) {
+    // If caller already embedded credentials, keep them for the clone only
+    if (/^https?:\/\/[^/@]+@/i.test(url)) return url;
+    return clean;
+  }
+  try {
+    const u = new URL(clean);
+    u.username = 'oauth2';
+    u.password = t;
+    return u.toString();
+  } catch (e) {
+    return clean;
+  }
+}
+
+/**
+ * Clone a remote repo into targetDir.
+ * After clone, origin is rewritten to a credential-free URL.
+ *
+ * @returns {{ targetDir, cleanUrl, commit, branch, reused: boolean }}
+ */
+async function cloneRepo(url, targetDir, options = {}) {
+  const {
+    branch = null,
+    depth = null,
+    token = null,
+  } = options;
+
+  const cleanUrl = sanitizeGitUrl(url);
+  const authUrl = withAuth(url, token);
+  const absTarget = path.resolve(targetDir);
+
+  if (await fs.pathExists(absTarget)) {
+    if (await isGitRepo(absTarget)) {
+      // Ensure remote has no embedded credentials
+      try {
+        const g = git(absTarget);
+        await g.remote(['set-url', 'origin', cleanUrl]);
+      } catch (e) {
+        // ignore
+      }
+      const commit = await getCurrentCommit(absTarget);
+      const info = await getRepoInfo(absTarget);
+      return {
+        targetDir: absTarget,
+        cleanUrl,
+        commit,
+        branch: info.branch,
+        reused: true,
+      };
+    }
+    throw new Error(
+      `Target path exists and is not a git repo: ${absTarget}. Remove it or choose another --dir.`
+    );
+  }
+
+  await fs.ensureDir(path.dirname(absTarget));
+
+  const cloneOpts = [];
+  if (branch) cloneOpts.push('--branch', branch);
+  if (depth && Number(depth) > 0) {
+    cloneOpts.push('--depth', String(depth));
+  }
+
+  const parentGit = simpleGit();
+  await parentGit.clone(authUrl, absTarget, cloneOpts);
+
+  const g = git(absTarget);
+  await g.remote(['set-url', 'origin', cleanUrl]);
+
+  const commit = await getCurrentCommit(absTarget);
+  const info = await getRepoInfo(absTarget);
+
+  return {
+    targetDir: absTarget,
+    cleanUrl,
+    commit,
+    branch: info.branch,
+    reused: false,
+  };
+}
+
 module.exports = {
   git,
   isGitRepo,
@@ -123,4 +235,7 @@ module.exports = {
   getChangedFiles,
   getFileAtCommit,
   getRepoInfo,
+  sanitizeGitUrl,
+  withAuth,
+  cloneRepo,
 };

@@ -46,14 +46,25 @@ function overrideToCorePath(overrideRelPath, coreRepoPath) {
 
 /**
  * Recursively list files under `dir`, returning POSIX-style relative paths.
+ *
+ * @param {string} dir
+ * @param {object} [options]
+ * @param {boolean} [options.includeDotfiles=false] include files/dirs starting
+ *   with `.` (still skips `.git` / `node_modules` / `.next` by name)
+ * @param {string[]} [options.skipNames=['.git','node_modules','.next']]
  */
-async function listFilesRecursive(dir) {
+async function listFilesRecursive(dir, options = {}) {
+  const includeDotfiles = !!options.includeDotfiles;
+  const skipNames = new Set(
+    options.skipNames || ['.git', 'node_modules', '.next']
+  );
   if (!(await fs.pathExists(dir))) return [];
   const out = [];
   async function walk(current, rel) {
     const entries = await fs.readdir(current, { withFileTypes: true });
     for (const entry of entries) {
-      if (entry.name.startsWith('.')) continue;
+      if (skipNames.has(entry.name)) continue;
+      if (!includeDotfiles && entry.name.startsWith('.')) continue;
       const full = path.join(current, entry.name);
       const r = rel ? path.posix.join(rel, entry.name) : entry.name;
       if (entry.isDirectory()) {

@@ -1,0 +1,29 @@
+name: platform-bench CI
+
+on:
+  push:
+    paths:
+      - 'platform-bench/**'
+      - '.github/workflows/platform-bench-ci.yml'
+  pull_request:
+    paths:
+      - 'platform-bench/**'
+      - '.github/workflows/platform-bench-ci.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform-bench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: platform-bench/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: CLI help smoke
+        run: node bin/platform-bench.js --help

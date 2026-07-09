@@ -65,8 +65,11 @@ npm install
 npm link            # optional, exposes `platform-bench` globally
 ```
 
-Node >= 16 is required. The CLI uses CommonJS (`chalk@4`, `ora@5`) for broad
-compatibility.
+Node >= 18 is required (uses the built-in `node:test` runner). The CLI uses
+CommonJS (`chalk@4`, `ora@5`) for broad compatibility.
+
+See [HARDENING.md](./HARDENING.md) for the pilot runbook, safety guards, and
+verification checklist.
 
 ## Customer project layout
 
@@ -401,6 +404,90 @@ import Header from '@core/components/Header';
 4. The CLI recommends moving those direct customizations into `overrides/`.
 5. The CLI's output is intentionally compact so delivery teams can act on it
    without reading source code.
+
+## Clone main + customer from the CLI
+
+Set a token in the environment (never commit it):
+
+```bash
+export GITLAB_TOKEN='your-gitlab-token'
+# or: export PLATFORM_BENCH_GIT_TOKEN='...'
+```
+
+**One-shot** (recommended):
+
+```bash
+mkdir my-bench && cd my-bench
+platform-bench init
+
+platform-bench clone \
+  --main https://gitlab.biw-services.com/phoenix/experiences/frontend/webapp.git \
+  --customer-code lamborghini \
+  --customer https://gitlab.biw-services.com/phoenix/clients/lamborghini.git \
+  --branch development \
+  --depth 50
+```
+
+**Or step by step:**
+
+```bash
+platform-bench clone-core \
+  https://gitlab.biw-services.com/phoenix/experiences/frontend/webapp.git \
+  --branch development
+
+platform-bench clone-customer lamborghini \
+  https://gitlab.biw-services.com/phoenix/clients/lamborghini.git \
+  --branch development
+```
+
+Clones land under `repos/webapp` and `repos/<customerCode>` by default
+(`--dir` overrides). After clone, `origin` is rewritten **without** credentials,
+and the repos are registered automatically.
+
+Then continue with fork sync:
+
+```bash
+platform-bench fork-diff lamborghini
+platform-bench fork-report lamborghini
+platform-bench fork-merge lamborghini --dry-run
+platform-bench fork-merge lamborghini --branch feature/sync-from-webapp
+```
+
+## Fork-tree sync (full customer forks)
+
+When the customer project is a **full fork** of the main product (same tree
+layout, no `overrides/` folder, possibly no shared git history), use the
+fork commands instead of the classic override workflow.
+
+Rules enforced by the tool:
+
+1. **Never modify** the main product repo.
+2. **Only add** files that exist in main but not in the customer.
+3. **Never overwrite** files that differ (treated as customer-specific →
+   manual merge).
+4. **Never delete** customer-only files.
+5. Apply changes on a **customer feature branch** (`--branch`), not
+   `development`.
+
+```bash
+platform-bench init
+platform-bench register-core ../webapp
+platform-bench register-customer lamborghini ../lamborghini
+
+platform-bench fork-diff lamborghini
+platform-bench fork-report lamborghini
+platform-bench fork-merge lamborghini --dry-run
+platform-bench fork-merge lamborghini --branch feature/sync-from-webapp
+```
+
+| Class | Meaning | Action |
+| --- | --- | --- |
+| Safe to add | Main-only file | Copy into customer |
+| Manual merge | Same path, different content | Leave untouched; merge by hand |
+| Customer-only | Customer-only file | Preserve |
+| Identical | Same content | No-op |
+
+Reports are written to `customers/<code>/reports/fork-sync-report.{md,html,json}`.
 
 ## Future enhancements
 

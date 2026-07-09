@@ -1,5 +1,10 @@
 node_modules/
 .platform-bench/
 reports/
+.work/
+repos/
 .DS_Store
 *.log
+*.local
+.env
+.env.*

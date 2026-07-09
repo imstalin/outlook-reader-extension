@@ -64,6 +64,9 @@ module.exports = async function registerCustomer(customerCode, customerRepoPath)
   manifest.currentCoreCommit = manifest.currentCoreCommit || baseCommit;
   manifest.latestCoreCommit = manifest.latestCoreCommit || '';
   manifest.overrideStrategy = manifest.overrideStrategy || 'file-override';
+  // overrides = classic overrides/ layout; fork-tree = full customer fork of main
+  manifest.syncMode = manifest.syncMode || 'fork-tree';
+  manifest.forkIgnore = manifest.forkIgnore || [];
   manifest.protectedCorePaths = manifest.protectedCorePaths || [
     'src/lib',
     'src/services',
