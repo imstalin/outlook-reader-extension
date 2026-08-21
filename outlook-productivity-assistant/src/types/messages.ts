@@ -30,7 +30,15 @@ export type BgRequest =
   | { type: "suggestReply"; payload: { threadId?: string; tone: ReplyTone } }
   | { type: "insertReply"; payload: { text: string } }
   | { type: "suggestGitLabIssue"; payload: { threadId?: string; analysis?: ThreadAnalysis } }
-  | { type: "createGitLabIssue"; payload: { projectId: string; draft: GitLabIssueDraft; confirmed: boolean } }
+  | {
+      type: "createGitLabIssue";
+      payload: {
+        projectId: string;
+        draft: GitLabIssueDraft;
+        confirmed: boolean;
+        attachEmail?: boolean;
+      };
+    }
   | { type: "testGitLabConnection" }
   | { type: "testAIConnection" };
 
@@ -43,6 +51,7 @@ export interface BgResponse<T = unknown> {
 export interface CreateIssueResult {
   webUrl: string;
   iid: number;
+  attachedEmail?: string;
 }
 
 export type ThreadEvent =

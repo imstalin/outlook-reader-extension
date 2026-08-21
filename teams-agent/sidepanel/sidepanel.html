@@ -114,18 +114,33 @@
         </div>
 
         <div class="reply-controls">
-          <label class="field-inline">
-            <span class="lbl">Tone</span>
-            <select id="replyTone" class="select" aria-label="Reply tone">
-              <option>Concise</option>
-              <option selected>Professional</option>
-              <option>Friendly</option>
-              <option>Executive</option>
-              <option>Technical</option>
-              <option>Status update</option>
-              <option>Escalation response</option>
-            </select>
-          </label>
+          <div class="reply-row">
+            <label class="field-inline">
+              <span class="lbl">Tone</span>
+              <select id="replyTone" class="select" aria-label="Reply tone">
+                <option>Concise</option>
+                <option selected>Professional</option>
+                <option>Friendly</option>
+                <option>Executive</option>
+                <option>Technical</option>
+                <option>Status update</option>
+                <option>Escalation response</option>
+              </select>
+            </label>
+
+            <label class="field-inline">
+              <span class="lbl">Framework</span>
+              <select id="replyFramework" class="select" aria-label="Reply framework">
+                <option value="None">None (tone only)</option>
+                <option value="NVC" selected>NVC — Nonviolent Communication</option>
+                <option value="SBI">SBI — Situation-Behavior-Impact</option>
+                <option value="DESC">DESC — Describe-Express-Specify-Consequences</option>
+                <option value="BLUF">BLUF — Bottom Line Up Front</option>
+                <option value="Radical Candor">Radical Candor</option>
+                <option value="HEARD">HEARD — Hear-Empathize-Apologize-Resolve-Diagnose</option>
+              </select>
+            </label>
+          </div>
 
           <label class="field-block">
             <span class="lbl">Your instructions (optional)</span>
@@ -145,7 +160,7 @@
         </div>
 
         <div id="replyOut" class="ai-out">
-          <p class="muted">Pick a tone (and optional instructions) and click <em>Generate reply</em>.</p>
+          <p class="muted">Pick a tone and framework (NVC by default) and click <em>Generate reply</em>.</p>
         </div>
       </div>
     </section>

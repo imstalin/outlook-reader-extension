@@ -247,6 +247,35 @@
       'Escalation response'
     ]),
 
+    // Communication frameworks applied on top of tone. "None" keeps the
+    // original tone-only drafts. Storage keys use framework::tone when a
+    // framework other than None is selected, so drafts do not overwrite.
+    REPLY_FRAMEWORKS: Object.freeze([
+      'None',
+      'NVC',
+      'SBI',
+      'DESC',
+      'BLUF',
+      'Radical Candor',
+      'HEARD'
+    ]),
+
+    REPLY_FRAMEWORK_LABELS: Object.freeze({
+      None: 'None (tone only)',
+      NVC: 'NVC — Nonviolent Communication',
+      SBI: 'SBI — Situation-Behavior-Impact',
+      DESC: 'DESC — Describe-Express-Specify-Consequences',
+      BLUF: 'BLUF — Bottom Line Up Front',
+      'Radical Candor': 'Radical Candor',
+      HEARD: 'HEARD — Hear-Empathize-Apologize-Resolve-Diagnose'
+    }),
+
+    replyCacheKey(tone, framework) {
+      const t = tone || 'Professional';
+      const f = framework && framework !== 'None' ? framework : '';
+      return f ? `${f}::${t}` : t;
+    },
+
     PRIORITY: Object.freeze(['Low', 'Medium', 'High', 'Critical']),
 
     RISK_CATEGORIES: Object.freeze([

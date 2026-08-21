@@ -106,6 +106,7 @@ export function App() {
         {tab === "gitlab" && (
           <GitLabPanel
             draft={analysis?.suggestedGitLabIssue ?? null}
+            thread={thread}
             settings={settings}
             loading={loading}
             onSuggest={async () => {
@@ -116,11 +117,12 @@ export function App() {
               }
               return send<GitLabIssueDraft>("suggestGitLabIssue", { analysis });
             }}
-            onCreate={async (projectId, draft) =>
-              send<{ webUrl: string }>("createGitLabIssue", {
+            onCreate={async (projectId, draft, options) =>
+              send<{ webUrl: string; attachedEmail?: string }>("createGitLabIssue", {
                 projectId,
                 draft,
                 confirmed: true,
+                attachEmail: options.attachEmail,
               })
             }
           />

@@ -1,6 +1,7 @@
 import { GitLabAPI } from "../../services/gitlab-api";
-import { getSettings } from "../../services/storage";
+import { getLastThread, getSettings } from "../../services/storage";
 import type { GitLabIssueDraft } from "../../types/gitlab";
+import { buildEmailAttachment } from "../../utils/email-attachment";
 import { clearSecrets, registerSecret, logger } from "../../utils/logger";
 import { ensureHostPermission } from "../../utils/permissions";
 
@@ -27,6 +28,7 @@ export async function createGitLabIssue(payload: {
   projectId: string;
   draft: GitLabIssueDraft;
   confirmed: boolean;
+  attachEmail?: boolean;
 }) {
   if (!payload.confirmed) {
     throw new Error("createGitLabIssue requires confirmed:true");
@@ -37,6 +39,35 @@ export async function createGitLabIssue(payload: {
 
   const { api } = await getApi();
   const draft = payload.draft;
+  const attachEmail = Boolean(payload.attachEmail);
+
+  let attachedEmail: string | undefined;
+  let attachmentMarkdown = "";
+
+  if (attachEmail) {
+    const thread = await getLastThread();
+    if (!thread) {
+      throw new Error(
+        "No email thread available to attach. Open an email in Outlook and refresh."
+      );
+    }
+    let file = buildEmailAttachment(thread, "html");
+    let uploaded;
+    try {
+      uploaded = await api.uploadFile(payload.projectId, file);
+    } catch (err) {
+      logger.warn("HTML email upload failed, retrying as markdown:", err);
+      file = buildEmailAttachment(thread, "md");
+      uploaded = await api.uploadFile(payload.projectId, file);
+    }
+    attachedEmail = file.filename;
+    attachmentMarkdown = [
+      "",
+      "## Email attachment",
+      uploaded.markdown,
+      `_Snapshot of Outlook thread “${thread.subject}”._`,
+    ].join("\n");
+  }
 
   const description = [
     draft.description,
@@ -48,6 +79,7 @@ export async function createGitLabIssue(payload: {
     "",
     "## Email context",
     draft.emailContextMarkdown,
+    attachmentMarkdown,
   ].join("\n");
 
   const body: Record<string, unknown> = {
@@ -67,7 +99,7 @@ export async function createGitLabIssue(payload: {
   }
 
   const issue = await api.createIssue(payload.projectId, body as never);
-  return { webUrl: issue.web_url, iid: issue.iid };
+  return { webUrl: issue.web_url, iid: issue.iid, attachedEmail };
 }
 
 export async function listProjectLabels(projectId: string) {

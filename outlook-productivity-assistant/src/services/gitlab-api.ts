@@ -1,4 +1,4 @@
-import type { CreateIssueBody } from "../types/gitlab";
+import type { CreateIssueBody, GitLabUpload } from "../types/gitlab";
 
 export class GitLabAPI {
   private baseUrl: string;
@@ -50,6 +50,19 @@ export class GitLabAPI {
       `/projects/${encodeURIComponent(projectId)}/issues`,
       { method: "POST", body: JSON.stringify(body) }
     ) as Promise<{ web_url: string; iid: number }>;
+  }
+
+  uploadFile(
+    projectId: string,
+    file: { filename: string; content: string; mimeType: string }
+  ) {
+    const blob = new Blob([file.content], { type: file.mimeType });
+    const form = new FormData();
+    form.append("file", blob, file.filename);
+    return this._request(
+      `/projects/${encodeURIComponent(projectId)}/uploads`,
+      { method: "POST", body: form }
+    ) as Promise<GitLabUpload>;
   }
 
   getProjectMembers(projectId: string) {

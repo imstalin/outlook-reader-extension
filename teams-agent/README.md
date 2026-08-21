@@ -43,7 +43,7 @@ Works on:
   - **Summarize**: short summary, key decisions, open questions, important dates, stakeholder expectations.
   - **Extract action items**: task / owner / due date / priority / sourceMessage.
   - **Detect risks & escalations**: missed commitments, delayed deliverables, production issues, customer escalations, blocking dependencies, unclear ownership, conflicting decisions.
-  - **Generate reply** in **7 tones** with optional free-text user instructions: Concise, Professional, Friendly, Executive, Technical, Status update, Escalation response. Returns `{ tone, replyText, confidence, assumptions }`.
+  - **Generate reply** in **7 tones** and **6 communication frameworks** (NVC, SBI, DESC, BLUF, Radical Candor, HEARD) with optional free-text user instructions. Returns `{ tone, framework, replyText, confidence, assumptions, frameworkNotes }`.
 - **Copy reply** to the clipboard.
 - **Insert reply** into the Teams compose box (CKEditor 5-aware). **Never auto-sends.**
 - **Local storage** of processed conversations (`chrome.storage.local`, FIFO-capped at 100).
@@ -83,7 +83,7 @@ Works on:
    │ popup/popup.html         │    │ sidepanel/sidepanel.html      │
    │   - OpenAI config        │    │   - Captured conversation     │
    │   - Quick capture/export │    │   - Summary / Actions / Risks │
-   └──────────────────────────┘    │   - Reply tone + instruction  │
+   └──────────────────────────┘    │   - Reply tone / framework    │
                                    │   - Copy / Insert / Export    │
                                    └───────────────────────────────┘
 ```
@@ -159,7 +159,7 @@ You should see the **Teams Message Reader & Reply Agent** appear in your extensi
    - **Summary** — click **Summarize** for short summary + decisions + open questions + dates + stakeholder expectations.
    - **Actions** — click **Extract actions** for task / owner / due / priority / source-message references.
    - **Risks** — click **Detect risks** for category-tagged risks with severity, owner, evidence and source-message references.
-   - **Reply** — pick a tone, optionally type your own instructions, click **Generate reply**. Then **Copy** to clipboard, or **Insert into Teams** to drop the draft into the compose box. **You must press Send in Teams manually.**
+   - **Reply** — pick a tone and a framework (NVC by default), optionally type your own instructions, click **Generate reply**. Then **Copy** to clipboard, or **Insert into Teams** to drop the draft into the compose box. **You must press Send in Teams manually.**
    - **History** — every conversation any AI action has been run on is stored locally and can be exported or deleted.
 4. When you switch to another conversation in Teams, the panel re-captures automatically.
 
@@ -212,17 +212,29 @@ OpenAIService.detectRisks(conversation) -> Array<{
 ### 4. Generate reply
 
 ```js
-OpenAIService.generateReply(conversation, tone, userInstruction) -> {
+OpenAIService.generateReply(conversation, tone, userInstruction, framework) -> {
   tone: string,            // one of the 7 allowed tones
+  framework: string,       // None | NVC | SBI | DESC | BLUF | Radical Candor | HEARD
   replyText: string,       // full draft, ready to paste / insert
   confidence: 'Low' | 'Medium' | 'High',
-  assumptions: string[]    // things the user should sanity-check
+  assumptions: string[],   // things the user should sanity-check
+  frameworkNotes: Array<{ step: string, text: string }>  // how the draft maps to the framework
 }
 ```
 
 Supported tones (defined in `utils/constants.js → REPLY_TONES`):
 
 `Concise · Professional · Friendly · Executive · Technical · Status update · Escalation response`
+
+Supported frameworks (`REPLY_FRAMEWORKS`):
+
+- **None** — tone only (original behavior)
+- **NVC** — Nonviolent Communication (observation, feeling, need, request) — default
+- **SBI** — Situation-Behavior-Impact
+- **DESC** — Describe-Express-Specify-Consequences
+- **BLUF** — Bottom Line Up Front
+- **Radical Candor** — care personally, challenge directly
+- **HEARD** — Hear-Empathize-Apologize-Resolve-Diagnose
 
 ---
 
@@ -287,9 +299,9 @@ Stored under `chrome.storage.local` (≈10 MB quota, much larger than `sync`):
   actions: [ /* output of extractActionItems */ ],
   risks: [ /* output of detectRisks */ ],
   generatedReplies: {
-    'Professional':    { replyText, confidence, assumptions },
-    'Status update':   { replyText, confidence, assumptions }
-    /* one entry per tone the user has generated */
+    'Professional':    { tone, framework, replyText, confidence, assumptions, frameworkNotes },
+    'NVC::Professional': { tone, framework, replyText, confidence, assumptions, frameworkNotes }
+    /* one entry per tone+framework the user has generated */
   },
   processedAt: '2026-06-12T17:14:08.001Z'
 }

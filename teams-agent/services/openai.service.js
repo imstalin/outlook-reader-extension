@@ -6,7 +6,7 @@
  *   - summarizeConversation(conversation)
  *   - extractActionItems(conversation)
  *   - detectRisks(conversation)
- *   - generateReply(conversation, tone, userInstruction)
+ *   - generateReply(conversation, tone, userInstruction, framework)
  *
  * Design goals
  *   - Never hard-code an API key. Always fetch from chrome.storage via
@@ -325,11 +325,22 @@
   // ---------------------------------------------------------------
   // Feature 4: Reply suggestion
   // ---------------------------------------------------------------
-  async function generateReply(conversation, tone = 'Professional', userInstruction = '') {
+  function normalizeFramework(framework) {
+    const allowed = new Set(C.REPLY_FRAMEWORKS || ['None']);
+    return allowed.has(framework) ? framework : 'None';
+  }
+
+  async function generateReply(
+    conversation,
+    tone = 'Professional',
+    userInstruction = '',
+    framework = 'None'
+  ) {
     requireConversation(conversation);
 
     const allowedTones = new Set(C.REPLY_TONES);
     const t = allowedTones.has(tone) ? tone : 'Professional';
+    const f = normalizeFramework(framework);
 
     const styleGuides = {
       Concise:
@@ -348,9 +359,47 @@
         'Acknowledge the concern, take ownership, state immediate mitigation, give a clear ETA, name the owner.'
     };
 
+    const frameworkGuides = {
+      None: 'No extra structure. Follow the tone guide only.',
+      NVC: [
+        'Use Nonviolent Communication (Marshall Rosenberg). Write a natural Teams message that silently follows the four NVC steps — never label the steps, never sound like a worksheet or a therapy session.',
+        '1. Observation: ground the reply in specific, recent facts from this thread (who said what, which date, which deliverable). No judgments, blame, or mind-reading ("you ignored this", "this is sloppy").',
+        '2. Feeling: name a professional inner state in first person when it helps (concerned, aligned, unclear, stretched, confident). Do not disguise accusations as feelings ("I feel you are late").',
+        '3. Need: name the underlying work need (clarity, a decision, a timeline, shared ownership, reliability, customer trust).',
+        '4. Request: end with one concrete, doable request — who, what, by when. It is a request, not a demand; leave room for an alternative.',
+        'If the thread is tense, first reflect the other person\'s likely observation / feeling / need before stating yours.',
+        'Also return frameworkNotes with the four NVC steps that were woven into the draft.'
+      ].join(' '),
+      SBI: [
+        'Use Situation-Behavior-Impact. Weave into a natural Teams message; do not label the sections.',
+        'Situation: when/where this came up in the thread. Behavior: observable facts, not character. Impact: effect on the work, customer, or team. Close with a forward-looking ask.',
+        'Also return frameworkNotes for Situation, Behavior, Impact, Ask.'
+      ].join(' '),
+      DESC: [
+        'Use DESC. Weave into a natural Teams message; do not label the sections.',
+        'Describe the situation factually. Express the work impact (not a personal attack). Specify the change you want. Consequences: the positive of agreeing and the operational reality if nothing changes — no threats.',
+        'Also return frameworkNotes for Describe, Express, Specify, Consequences.'
+      ].join(' '),
+      BLUF: [
+        'Use Bottom Line Up Front. First sentence is the ask, decision, or status. Then 1-3 sentences of context. Then next steps / owner / date.',
+        'No preamble, no "hope you are well". Also return frameworkNotes for Bottom line, Context, Next steps.'
+      ].join(' '),
+      'Radical Candor': [
+        'Use Radical Candor: care personally and challenge directly. Be kind, specific, and clear. No sugarcoating, no personal attacks, no "but" that erases the care.',
+        'Name the work, not the person. Offer help. End with a clear next step.',
+        'Also return frameworkNotes for Care, Challenge, Next step.'
+      ].join(' '),
+      HEARD: [
+        'Use HEARD for tense or customer-facing threads. Weave into a natural Teams message; do not label the sections.',
+        'Hear: restate the concern in their words. Empathize with the impact. Apologize only if we actually dropped something — never a hollow "sorry for any inconvenience". Resolve with an owner, action, and ETA. Diagnose one step so it does not recur.',
+        'Also return frameworkNotes for Hear, Empathize, Apologize, Resolve, Diagnose.'
+      ].join(' ')
+    };
+
     const sys = [
       'You draft replies for Microsoft Teams chats and channels.',
-      'Always write in the requested tone. Reply with strict JSON only.',
+      'Always write in the requested tone. If a communication framework is set, the framework governs structure and the tone governs voice.',
+      'Reply with strict JSON only.',
       'Do not auto-send; you are drafting a suggestion the user will review.',
       'Keep the message Teams-friendly: no email-style "Subject:" line, no quoted history.'
     ].join(' ');
@@ -358,16 +407,20 @@
     const user = [
       `Tone: ${t}`,
       `Style guidance: ${styleGuides[t] || styleGuides.Professional}`,
+      `Framework: ${f}`,
+      `Framework guidance: ${frameworkGuides[f] || frameworkGuides.None}`,
       userInstruction
-        ? `User instruction (apply on top of the tone): ${userInstruction}`
+        ? `User instruction (apply on top of the tone and framework): ${userInstruction}`
         : 'User instruction: (none)',
       '',
       'Return JSON with this exact schema:',
       '{',
       '  "tone": "string (echo the requested tone)",',
+      '  "framework": "string (echo the requested framework)",',
       '  "replyText": "string (the full reply ready to paste into Teams)",',
       '  "confidence": "Low" | "Medium" | "High",',
-      '  "assumptions": ["string", ...] (what you assumed that the user should confirm; may be empty)',
+      '  "assumptions": ["string", ...] (what you assumed that the user should confirm; may be empty),',
+      '  "frameworkNotes": [ { "step": "string", "text": "string" } ] (how the draft maps to the framework; empty array when Framework is None)',
       '}',
       '',
       'CONVERSATION:',
@@ -385,12 +438,25 @@
 
     const parsed = safeParseJson(raw, {});
     const VALID_CONF = new Set(['Low', 'Medium', 'High']);
+    const notes = Array.isArray(parsed.frameworkNotes)
+      ? parsed.frameworkNotes
+        .map((n) => ({
+          step: n && typeof n.step === 'string' ? n.step.trim() : '',
+          text: n && typeof n.text === 'string' ? n.text.trim() : ''
+        }))
+        .filter((n) => n.step && n.text)
+      : [];
+
     return {
       tone: typeof parsed.tone === 'string' && parsed.tone ? parsed.tone : t,
+      framework: typeof parsed.framework === 'string' && parsed.framework
+        ? normalizeFramework(parsed.framework)
+        : f,
       replyText: typeof parsed.replyText === 'string' ? parsed.replyText.trim() : '',
       confidence: VALID_CONF.has(parsed.confidence) ? parsed.confidence : 'Medium',
       assumptions: Array.isArray(parsed.assumptions)
-        ? parsed.assumptions.map(String).filter(Boolean) : []
+        ? parsed.assumptions.map(String).filter(Boolean) : [],
+      frameworkNotes: f === 'None' ? [] : notes
     };
   }
 

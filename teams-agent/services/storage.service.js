@@ -124,7 +124,7 @@
   //     summary,               (AI summary object)
   //     actions,               (action items array)
   //     risks,                 (risks array)
-  //     generatedReplies,      ({ [tone]: { replyText, confidence, assumptions } })
+  //     generatedReplies,      ({ [framework::tone]: { tone, framework, replyText, confidence, assumptions, frameworkNotes } })
   //     processedAt
   //   }
   // -----------------------------------------------------------------

@@ -1,17 +1,24 @@
 import { useEffect, useState } from "react";
 import type { GitLabIssueDraft } from "../../types/gitlab";
 import type { AppSettings } from "../../types/messages";
+import type { EmailThread } from "../../types/thread";
 
 interface Props {
   draft: GitLabIssueDraft | null;
+  thread: EmailThread | null;
   settings: AppSettings | null;
   loading: boolean;
   onSuggest: () => Promise<GitLabIssueDraft>;
-  onCreate: (projectId: string, draft: GitLabIssueDraft) => Promise<{ webUrl: string }>;
+  onCreate: (
+    projectId: string,
+    draft: GitLabIssueDraft,
+    options: { attachEmail: boolean }
+  ) => Promise<{ webUrl: string; attachedEmail?: string }>;
 }
 
 export function GitLabPanel({
   draft: initialDraft,
+  thread,
   settings,
   loading,
   onSuggest,
@@ -20,7 +27,9 @@ export function GitLabPanel({
   const [draft, setDraft] = useState<GitLabIssueDraft | null>(initialDraft);
   const [projectId, setProjectId] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [attachEmail, setAttachEmail] = useState(true);
   const [result, setResult] = useState<string | null>(null);
+  const [attachedName, setAttachedName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,13 +56,17 @@ export function GitLabPanel({
     if (!draft) return;
     setError(null);
     setResult(null);
+    setAttachedName(null);
     if (!confirmed) {
       setConfirm(true);
       return;
     }
     try {
-      const res = await onCreate(projectId, draft);
+      const res = await onCreate(projectId, draft, {
+        attachEmail: attachEmail && Boolean(thread),
+      });
       setResult(res.webUrl);
+      setAttachedName(res.attachedEmail ?? null);
       setConfirm(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -152,9 +165,29 @@ export function GitLabPanel({
         />
       </label>
 
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={attachEmail && Boolean(thread)}
+          disabled={!thread}
+          onChange={(e) => setAttachEmail(e.target.checked)}
+        />
+        <span>
+          Attach email thread
+          {thread ? (
+            <span className="hint"> as HTML — {thread.subject}</span>
+          ) : (
+            <span className="hint"> (open an email in Outlook first)</span>
+          )}
+        </span>
+      </label>
+
       {confirm && (
         <div className="banner banner-warn">
           <p>Create this issue in GitLab?</p>
+          {attachEmail && thread && (
+            <p className="hint">The email “{thread.subject}” will be attached as an HTML file.</p>
+          )}
           <div className="row">
             <button className="btn btn-primary" onClick={() => create(true)} disabled={loading}>
               Confirm create
@@ -179,6 +212,7 @@ export function GitLabPanel({
       {result && (
         <p className="banner banner-ok">
           Created: <a href={result} target="_blank" rel="noreferrer">{result}</a>
+          {attachedName ? <span className="hint"> · attached {attachedName}</span> : null}
         </p>
       )}
     </div>

@@ -7,8 +7,8 @@
  *   renders the current chat/channel.
  * - Triggers AI actions by messaging the background (which calls
  *   OpenAIService and persists results via StorageService).
- * - Owns the reply flow: tone selector, user-instruction box, generate,
- *   copy, insert-into-Teams. Never auto-sends.
+ * - Owns the reply flow: tone + framework selectors, user-instruction box,
+ *   generate, copy, insert-into-Teams. Never auto-sends.
  * - Hosts the export + history panel.
  */
 
@@ -59,6 +59,7 @@
 
     // reply
     replyTone: $('replyTone'),
+    replyFramework: $('replyFramework'),
     replyInstruction: $('replyInstruction'),
     runReply: $('runReply'),
     copyReply: $('copyReply'),
@@ -279,16 +280,7 @@
       if (rec.actions) renderActions(rec.actions);
       if (rec.risks) renderRisks(rec.risks);
       if (rec.generatedReplies) {
-        const tone = els.replyTone.value || 'Professional';
-        const saved = rec.generatedReplies[tone];
-        if (saved) {
-          renderReply({
-            tone,
-            replyText: saved.replyText,
-            confidence: saved.confidence,
-            assumptions: saved.assumptions
-          });
-        }
+        restoreSavedReply();
       }
     } catch (_) { /* ignore */ }
   }
@@ -299,7 +291,7 @@
     els.actionsOut.innerHTML = '<p class="muted">No actions extracted yet.</p>';
     els.risksOut.innerHTML = '<p class="muted">No risks analyzed yet.</p>';
     els.replyOut.innerHTML =
-      '<p class="muted">Pick a tone (and optional instructions) and click <em>Generate reply</em>.</p>';
+      '<p class="muted">Pick a tone and framework (NVC by default) and click <em>Generate reply</em>.</p>';
     els.copyReply.disabled = true;
     els.insertReply.disabled = true;
     currentReply = null;
@@ -335,6 +327,12 @@
       return;
     }
     setStatus(`Done: ${prettyAction(type)}`, 'ok');
+    if (type === MSG.AI_GENERATE_REPLY && res.result) {
+      currentProcessed = currentProcessed || { generatedReplies: {} };
+      currentProcessed.generatedReplies = currentProcessed.generatedReplies || {};
+      const key = C.replyCacheKey(res.result.tone, res.result.framework);
+      currentProcessed.generatedReplies[key] = res.result;
+    }
     renderFn(res.result);
   }
 
@@ -413,6 +411,32 @@
   }
 
   // ----- Reply -----
+  function selectedTone() {
+    return (els.replyTone && els.replyTone.value) || 'Professional';
+  }
+
+  function selectedFramework() {
+    return (els.replyFramework && els.replyFramework.value) || 'NVC';
+  }
+
+  function restoreSavedReply() {
+    const replies = currentProcessed && currentProcessed.generatedReplies;
+    if (!replies) return false;
+    const tone = selectedTone();
+    const framework = selectedFramework();
+    const saved = replies[C.replyCacheKey(tone, framework)];
+    if (!saved || !saved.replyText) return false;
+    renderReply({
+      tone: saved.tone || tone,
+      framework: saved.framework || framework,
+      replyText: saved.replyText,
+      confidence: saved.confidence,
+      assumptions: saved.assumptions,
+      frameworkNotes: saved.frameworkNotes || []
+    });
+    return true;
+  }
+
   function renderReply(reply) {
     if (!reply || !reply.replyText) {
       els.replyOut.innerHTML = '<p class="muted">No reply generated.</p>';
@@ -424,14 +448,28 @@
     currentReply = reply;
     const assumptions = (reply.assumptions || []).map((a) =>
       `<li>${escapeText(a)}</li>`).join('');
+    const notes = (reply.frameworkNotes || []).filter((n) => n && n.step && n.text);
+    const notesHtml = notes.length
+      ? `<div class="framework-notes">
+          <h4>${escapeText(reply.framework || 'Framework')} map</h4>
+          <dl>${notes.map((n) =>
+            `<dt>${escapeText(n.step)}</dt><dd>${escapeText(n.text)}</dd>`
+          ).join('')}</dl>
+        </div>`
+      : '';
+    const framework = reply.framework && reply.framework !== 'None'
+      ? reply.framework
+      : '';
     els.replyOut.innerHTML = `
       <div class="reply-meta">
         <span>
           <span class="badge">${escapeText(reply.tone || 'Professional')}</span>
+          ${framework ? `<span class="badge">${escapeText(framework)}</span>` : ''}
         </span>
         <span>Confidence: <strong>${escapeText(reply.confidence || 'Medium')}</strong></span>
       </div>
       <div class="reply-body">${escapeText(reply.replyText)}</div>
+      ${notesHtml}
       ${assumptions
         ? `<div><h4>Assumptions to confirm</h4><ul class="assumption-list">${assumptions}</ul></div>`
         : ''}
@@ -525,7 +563,8 @@
     runAi(MSG.AI_DETECT_RISKS, els.runRisks, renderRisks));
   els.runReply.addEventListener('click', () =>
     runAi(MSG.AI_GENERATE_REPLY, els.runReply, renderReply, {
-      tone: els.replyTone.value || 'Professional',
+      tone: selectedTone(),
+      framework: selectedFramework(),
       userInstruction: (els.replyInstruction.value || '').trim()
     }));
 
@@ -557,26 +596,19 @@
     toast('Inserted. Click Send in Teams.', 'ok');
   });
 
-  els.replyTone.addEventListener('change', () => {
-    // Show saved reply for this tone if available.
-    if (currentProcessed && currentProcessed.generatedReplies) {
-      const saved = currentProcessed.generatedReplies[els.replyTone.value];
-      if (saved) {
-        renderReply({
-          tone: els.replyTone.value,
-          replyText: saved.replyText,
-          confidence: saved.confidence,
-          assumptions: saved.assumptions
-        });
-        return;
-      }
-    }
+  function onReplyOptionsChange() {
+    if (restoreSavedReply()) return;
     els.replyOut.innerHTML =
-      '<p class="muted">No saved reply in this tone — click <em>Generate reply</em>.</p>';
+      '<p class="muted">No saved reply for this tone and framework — click <em>Generate reply</em>.</p>';
     els.copyReply.disabled = true;
     els.insertReply.disabled = true;
     currentReply = null;
-  });
+  }
+
+  els.replyTone.addEventListener('change', onReplyOptionsChange);
+  if (els.replyFramework) {
+    els.replyFramework.addEventListener('change', onReplyOptionsChange);
+  }
 
   els.refreshHistory.addEventListener('click', refreshHistory);
   els.exportJsonBtn.addEventListener('click', async () => {

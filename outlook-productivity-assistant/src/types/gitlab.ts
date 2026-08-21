@@ -16,3 +16,10 @@ export interface CreateIssueBody {
   due_date?: string;
   assignee_ids?: number[];
 }
+
+export interface GitLabUpload {
+  alt: string;
+  url: string;
+  full_path: string;
+  markdown: string;
+}

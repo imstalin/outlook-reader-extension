@@ -125,12 +125,17 @@ async function runAi(action, conversation, extra) {
     case MSG.AI_GENERATE_REPLY: {
       const tone = (extra && extra.tone) || 'Professional';
       const instruction = (extra && extra.userInstruction) || '';
-      result = await ai.generateReply(conversation, tone, instruction);
+      const framework = (extra && extra.framework) || 'None';
+      result = await ai.generateReply(conversation, tone, instruction, framework);
+      const cacheKey = C.replyCacheKey(result.tone || tone, result.framework || framework);
       patch.generatedReplies = {
-        [result.tone || tone]: {
+        [cacheKey]: {
+          tone: result.tone || tone,
+          framework: result.framework || framework,
           replyText: result.replyText,
           confidence: result.confidence,
-          assumptions: result.assumptions
+          assumptions: result.assumptions,
+          frameworkNotes: result.frameworkNotes || []
         }
       };
       break;
