@@ -177,6 +177,23 @@
     }
   }
 
+  function persona() {
+    return (C && C.PERSONA) || { name: 'MJ', role: 'Engineering Manager' };
+  }
+
+  /**
+   * Identity block shared by every AI call. The reader is always the
+   * same person, regardless of who sent the last message.
+   */
+  function personaBrief() {
+    const p = persona();
+    return [
+      `The reader and the only author of any reply is ${p.name}, ${p.role}.`,
+      `Do not pick the speaker from who contacted whom, who was @mentioned, or who sent the latest message.`,
+      `Other people in the thread are the audience. ${p.name} is the one responding, in the seat of ${p.role}.`
+    ].join(' ');
+  }
+
   // ---------------------------------------------------------------
   // Feature 1: Summarize conversation
   // ---------------------------------------------------------------
@@ -186,6 +203,8 @@
 
     const sys = [
       'You summarize Microsoft Teams conversations for a busy professional.',
+      personaBrief(),
+      `Frame decisions, open questions, and expectations from ${persona().name}'s seat as ${persona().role}.`,
       'Reply with strict JSON that matches the requested schema exactly.',
       'Be concise. Quote phrases only when essential. No markdown.'
     ].join(' ');
@@ -231,11 +250,16 @@
     requireConversation(conversation);
     const prompt = compactConversation(conversation);
 
-    const sys = 'You extract concrete, assignable action items from Microsoft Teams conversations. Reply with strict JSON only.';
+    const p = persona();
+    const sys = [
+      'You extract concrete, assignable action items from Microsoft Teams conversations.',
+      personaBrief(),
+      'Reply with strict JSON only.'
+    ].join(' ');
     const user = [
       'Extract action items from the conversation below. Each item must include:',
       '  task          - imperative description of what should be done',
-      '  owner         - person responsible (use "Me" if the reader is being asked; "Unassigned" if unclear)',
+      `  owner         - person responsible (use "${p.name}" when ${p.name}, the ${p.role}, owns it; "Unassigned" if unclear)`,
       '  dueDate       - ISO date (YYYY-MM-DD) or relative description (e.g. "Friday EOD") or "" if none',
       '  priority      - one of: Low | Medium | High | Critical',
       '  sourceMessage - the [#messageId] tag of the message this came from',
@@ -277,7 +301,12 @@
     requireConversation(conversation);
     const prompt = compactConversation(conversation);
 
-    const sys = 'You identify risks, escalations, missed commitments, blockers and ownership conflicts in Microsoft Teams conversations. Reply with strict JSON only.';
+    const sys = [
+      'You identify risks, escalations, missed commitments, blockers and ownership conflicts in Microsoft Teams conversations.',
+      personaBrief(),
+      `When the accountable person is the reader, set owner to "${persona().name}".`,
+      'Reply with strict JSON only.'
+    ].join(' ');
     const user = [
       'Analyze the conversation and return JSON:',
       '{',
@@ -396,8 +425,14 @@
       ].join(' ')
     };
 
+    const author = persona();
     const sys = [
       'You draft replies for Microsoft Teams chats and channels.',
+      `Every replyText is a message ${author.name} will send. Write in first person as ${author.name}, ${author.role}.`,
+      'The author never changes. Do not write as another participant, as "the team", or as whoever was contacted.',
+      `A friendly tone is still ${author.name} chatting. An executive or status tone is still ${author.name} managing. Tone changes voice only.`,
+      `Speak as an ${author.role}: own decisions, priorities, blockers, and asks. Do not write as the engineer doing the hands-on task unless the thread shows ${author.name} personally owns that work.`,
+      `Address other people by their names. When a signoff fits the tone, sign it ${author.name}.`,
       'Always write in the requested tone. If a communication framework is set, the framework governs structure and the tone governs voice.',
       'Reply with strict JSON only.',
       'Do not auto-send; you are drafting a suggestion the user will review.',
@@ -405,6 +440,8 @@
     ].join(' ');
 
     const user = [
+      `Author (fixed): ${author.name}, ${author.role}`,
+      'Write replyText only as this author. Ignore who contacted whom when choosing the speaker.',
       `Tone: ${t}`,
       `Style guidance: ${styleGuides[t] || styleGuides.Professional}`,
       `Framework: ${f}`,

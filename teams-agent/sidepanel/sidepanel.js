@@ -58,6 +58,7 @@
     runRisks: $('runRisks'),
 
     // reply
+    personaLine: $('personaLine'),
     replyTone: $('replyTone'),
     replyFramework: $('replyFramework'),
     replyInstruction: $('replyInstruction'),
@@ -291,7 +292,7 @@
     els.actionsOut.innerHTML = '<p class="muted">No actions extracted yet.</p>';
     els.risksOut.innerHTML = '<p class="muted">No risks analyzed yet.</p>';
     els.replyOut.innerHTML =
-      '<p class="muted">Pick a tone and framework (NVC by default) and click <em>Generate reply</em>.</p>';
+      '<p class="muted">Pick a tone and framework, then generate. The draft is always written as you.</p>';
     els.copyReply.disabled = true;
     els.insertReply.disabled = true;
     currentReply = null;
@@ -655,6 +656,12 @@
   // -----------------------------------------------------------------
   // Boot
   // -----------------------------------------------------------------
+  (function showPersona() {
+    const p = C.PERSONA;
+    if (!p || !els.personaLine) return;
+    els.personaLine.textContent = `Replying as ${p.name}, ${p.role}. Tone only changes the voice.`;
+  })();
+
   (async function init() {
     setBusy('Loading…');
 

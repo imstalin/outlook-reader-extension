@@ -236,6 +236,13 @@
       'teams.cloud.microsoft'
     ]),
 
+    // The person using this extension. Every draft is written as this
+    // author. Tone changes the voice; it does not change who is speaking.
+    PERSONA: Object.freeze({
+      name: 'MJ',
+      role: 'Engineering Manager'
+    }),
+
     // All 7 reply tones required by the spec.
     REPLY_TONES: Object.freeze([
       'Concise',
